@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dance Appreciation Gallery - Sweet Memories</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <style>
+        /* Custom animations for dance gallery */
+        @keyframes danceFloat {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-8px) rotate(2deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(0deg);
+            }
+            75% {
+                transform: translateY(-8px) rotate(-2deg);
+            }
+        }
+
+        @keyframes cardFlip {
+            0% {
+                transform: rotateY(0deg);
+            }
+            50% {
+                transform: rotateY(90deg);
+            }
+            100% {
+                transform: rotateY(0deg);
+            }
+        }
+
+        @keyframes sparkleEffect {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1) rotate(180deg);
+            }
+        }
+
+        @keyframes gallerySlide {
+            0% {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .dance-float {
+            animation: danceFloat 4s ease-in-out infinite;
+        }
+
+        .card-flip {
+            animation: cardFlip 0.8s ease-in-out;
+        }
+
+        .sparkle-effect {
+            animation: sparkleEffect 2s ease-in-out infinite;
+        }
+
+        .gallery-slide {
+            animation: gallerySlide 0.6s ease-out forwards;
+        }
+
+        .flip-card {
+            perspective: 1000px;
+            height: 200px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        .gallery-container {
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .gallery-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .gallery-item {
+            scroll-snap-align: center;
+            flex-shrink: 0;
+        }
+
+        .video-placeholder {
+            position: relative;
+            background: linear-gradient(135deg, #FFB6C1 0%, #FFF0F5 100%);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .play-button:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .confetti-piece {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: #FF69B4;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 3s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .touch-zone {
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .gentle-glow {
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.3);
+        }
+    </style>
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fsweetmemo4553back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"></script>
+</head>
+<body class="font-poppins bg-gradient-romantic min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-romantic border-b border-primary-100" role="navigation" aria-label="Main navigation">
+        <div class="max-w-md mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="text-lg font-semibold text-gradient-romantic">
+                    Sweet Memories 💕
+                </div>
+                <button class="touch-zone p-2 rounded-full bg-primary-50 hover:bg-primary-100 transition-all duration-300" onclick="toggleMenu()" aria-label="Toggle navigation menu">
+                    <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden mt-4 space-y-2">
+                <a href="hero_welcome_section.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    🏠 Welcome
+                </a>
+                <a href="interactive_timeline_journey.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    📅 Our Journey
+                </a>
+                <a href="dance_appreciation_gallery.html" class="block py-2 px-4 text-primary-700 bg-primary-50 rounded-soft font-medium">
+                    💃 Dance Gallery
+                </a>
+                <a href="confession_cards.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    💌 Confessions
+                </a>
+                <a href="interactive_surprise_zone.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    🎁 Surprise Zone
+                </a>
+                <a href="love_footer_message.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    💝 Love Message
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dance Appreciation Gallery Section -->
+    <main class="pt-20 pb-8 px-4" role="main">
+        <section class="max-w-md mx-auto" aria-labelledby="gallery-title">
+            <!-- Floating Dance Elements -->
+            <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                <div class="dance-float absolute top-32 left-8 text-2xl opacity-20">💃</div>
+                <div class="dance-float absolute top-48 right-6 text-xl opacity-15" style="animation-delay: 1s;">🕺</div>
+                <div class="dance-float absolute bottom-40 left-12 text-lg opacity-25" style="animation-delay: 2s;">✨</div>
+                <div class="dance-float absolute bottom-60 right-10 text-2xl opacity-20" style="animation-delay: 0.5s;">🎵</div>
+                <div class="sparkle-effect absolute top-60 left-16 text-sm opacity-30" style="animation-delay: 1.5s;">⭐</div>
+                <div class="sparkle-effect absolute bottom-32 right-8 text-sm opacity-25" style="animation-delay: 2.5s;">✨</div>
+            </div>
+
+            <!-- Header Section -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic gentle-glow mb-6">
+                <div class="text-center">
+                    <h1 id="gallery-title" class="text-3xl font-bold text-gradient-romantic mb-3">
+                        Dance Gallery 💃✨
+                    </h1>
+                    <p class="text-lg text-text-secondary font-medium mb-2">
+                        Tumhara dance dekhke... 😍
+                    </p>
+                    <p class="text-text-primary leading-relaxed">
+                        Yaar, jab tum dance karti ho na, pura world stop ho jata hai! 
+                        Here's my appreciation for your amazing moves! 🌟
+                    </p>
+                </div>
+            </div>
+
+            <!-- Image Gallery with Swipe Navigation -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic mb-6">
+                <h2 class="text-xl font-semibold text-primary-700 mb-4 text-center">
+                    🖼️ Dance Moments Gallery
+                </h2>
+                
+                <div class="gallery-container flex gap-4 pb-4" id="imageGallery">
+                    <div class="gallery-item w-64 flex-shrink-0">
+                        <div class="relative h-48 rounded-gentle overflow-hidden">
+                            <img src="https://images.pexels.com/photos/1701194/pexels-photo-1701194.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Beautiful dance pose" class="w-full h-full object-cover" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1584824486509-112e4181ff6b?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'; this.onerror=null;" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                            <div class="absolute bottom-2 left-2 text-white text-sm font-medium">
+                                Graceful moves 💫
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item w-64 flex-shrink-0">
+                        <div class="relative h-48 rounded-gentle overflow-hidden">
+                            <img src="https://images.pixabay.com/photo/2016/11/29/20/22/dance-1871391_960_720.jpg" alt="Dance performance" class="w-full h-full object-cover" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1584824486509-112e4181ff6b?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'; this.onerror=null;" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                            <div class="absolute bottom-2 left-2 text-white text-sm font-medium">
+                                Perfect rhythm 🎵
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-item w-64 flex-shrink-0">
+                        <div class="relative h-48 rounded-gentle overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?auto=format&fit=crop&w=400&q=80" alt="Elegant dance moment" class="w-full h-full object-cover" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1584824486509-112e4181ff6b?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'; this.onerror=null;" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                            <div class="absolute bottom-2 left-2 text-white text-sm font-medium">
+                                Pure elegance ✨
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Navigation Dots -->
+                <div class="flex justify-center space-x-2 mt-4">
+                    <div class="w-2 h-2 bg-primary-400 rounded-full"></div>
+                    <div class="w-2 h-2 bg-primary-200 rounded-full"></div>
+                    <div class="w-2 h-2 bg-primary-200 rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Appreciation Cards with Flip Animation -->
+            <div class="space-y-4 mb-6">
+                <h2 class="text-xl font-semibold text-primary-700 text-center mb-4">
+                    💖 My Appreciation Cards
+                </h2>
+                
+                <!-- Card 1 -->
+                <div class="flip-card touch-zone" onclick="flipCard(this)">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-gradient-accent text-white p-6 gentle-glow">
+                            <div class="text-center">
+                                <div class="text-4xl mb-3">💃</div>
+                                <h3 class="text-lg font-semibold mb-2">Your Grace</h3>
+                                <p class="text-sm opacity-90">Tap to reveal my thoughts...</p>
+                            </div>
+                        </div>
+                        <div class="flip-card-back bg-white border-2 border-primary-200 p-6">
+                            <div class="text-center">
+                                <div class="text-2xl mb-3">😍</div>
+                                <p class="text-text-primary text-sm leading-relaxed">
+                                    Tumhara har step itna graceful hai ki lagta hai jaise 
+                                    angels dance kar rahe hain! 💫
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="flip-card touch-zone" onclick="flipCard(this)">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-gradient-romantic text-primary-800 p-6 gentle-glow">
+                            <div class="text-center">
+                                <div class="text-4xl mb-3">🎵</div>
+                                <h3 class="text-lg font-semibold mb-2">Perfect Rhythm</h3>
+                                <p class="text-sm opacity-80">Tap to see more...</p>
+                            </div>
+                        </div>
+                        <div class="flip-card-back bg-white border-2 border-primary-200 p-6">
+                            <div class="text-center">
+                                <div class="text-2xl mb-3">🥰</div>
+                                <p class="text-text-primary text-sm leading-relaxed">
+                                    Music sunke tumhara expression change hona... 
+                                    That's pure magic! 🎶✨
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="flip-card touch-zone" onclick="flipCard(this)">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-secondary-200 text-primary-700 p-6 gentle-glow">
+                            <div class="text-center">
+                                <div class="text-4xl mb-3">⭐</div>
+                                <h3 class="text-lg font-semibold mb-2">Natural Talent</h3>
+                                <p class="text-sm opacity-80">One more surprise...</p>
+                            </div>
+                        </div>
+                        <div class="flip-card-back bg-white border-2 border-primary-200 p-6">
+                            <div class="text-center">
+                                <div class="text-2xl mb-3">🌟</div>
+                                <p class="text-text-primary text-sm leading-relaxed">
+                                    Tumhe dance sikhane ki zarurat nahi, 
+                                    it comes naturally to you! Born dancer! 💃
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Placeholder Section -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic mb-6">
+                <h2 class="text-xl font-semibold text-primary-700 mb-4 text-center">
+                    🎬 Special Dance Video
+                </h2>
+                
+                <div class="video-placeholder h-48 mb-4" onclick="playVideo(this)">
+                    <div class="play-button">
+                        <svg class="w-6 h-6 text-primary-600 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </div>
+                    <div class="absolute bottom-4 left-4 text-white">
+                        <p class="text-sm font-medium">Your Amazing Performance 💫</p>
+                        <p class="text-xs opacity-80">Click to watch</p>
+                    </div>
+                </div>
+                
+                <p class="text-text-secondary text-sm text-center">
+                    Yahan pe tumhara favorite dance video hoga! 🎥✨
+                </p>
+            </div>
+
+            <!-- Interactive Celebration Button -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic text-center">
+                <h2 class="text-xl font-semibold text-primary-700 mb-4">
+                    🎉 Celebrate Your Talent!
+                </h2>
+                
+                <p class="text-text-secondary mb-6 leading-relaxed">
+                    Ready for some celebration? Click the button below 
+                    and let's shower you with appreciation! 💖
+                </p>
+                
+                <button onclick="celebrateWithConfetti()" class="touch-zone w-full bg-gradient-accent text-white font-semibold py-4 px-6 rounded-soft gentle-hover transition-all duration-300 shadow-accent mb-4">
+                    🎊 Start Celebration! 🎊
+                </button>
+                
+                <div class="flex gap-3">
+                    <a href="interactive_timeline_journey.html" class="touch-zone flex-1 bg-primary-100 text-primary-700 font-medium py-3 px-4 rounded-soft text-center gentle-hover transition-all duration-300">
+                        ← Timeline
+                    </a>
+                    <a href="confession_cards.html" class="touch-zone flex-1 bg-secondary-200 text-primary-700 font-medium py-3 px-4 rounded-soft text-center gentle-hover transition-all duration-300">
+                        Confessions →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dance Stats -->
+            <div class="mt-6 bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic">
+                <h3 class="text-lg font-semibold text-primary-700 mb-4 text-center">
+                    📊 Dance Appreciation Stats
+                </h3>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center p-4 bg-primary-50 rounded-soft">
+                        <div class="text-2xl font-bold text-primary-600">100%</div>
+                        <div class="text-sm text-text-secondary">Grace Level</div>
+                    </div>
+                    <div class="text-center p-4 bg-accent-50 rounded-soft">
+                        <div class="text-2xl font-bold text-accent-600">∞</div>
+                        <div class="text-sm text-text-secondary">Admiration</div>
+                    </div>
+                    <div class="text-center p-4 bg-secondary-200 rounded-soft">
+                        <div class="text-2xl font-bold text-primary-700">⭐⭐⭐⭐⭐</div>
+                        <div class="text-sm text-text-secondary">Performance</div>
+                    </div>
+                    <div class="text-center p-4 bg-primary-100 rounded-soft">
+                        <div class="text-2xl font-bold text-primary-600">💖</div>
+                        <div class="text-sm text-text-secondary">My Rating</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Accessibility Skip Link -->
+    <a href="#gallery-title" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-white px-4 py-2 rounded-soft">
+        Skip to main content
+    </a>
+
+    <script>
+        // Mobile menu toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Flip card animation
+        function flipCard(card) {
+            card.classList.toggle('flipped');
+            
+            // Add celebration effect
+            setTimeout(() => {
+                createMiniConfetti(card);
+            }, 300);
+        }
+
+        // Video play simulation
+        function playVideo(videoElement) {
+            // Add play effect
+            videoElement.style.background = 'linear-gradient(135deg, #FF69B4 0%, #FFB6C1 100%)';
+            
+            const playButton = videoElement.querySelector('.play-button');
+            playButton.innerHTML = `
+                <svg class="w-6 h-6 text-white animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+            `;
+            
+            // Simulate loading
+            setTimeout(() => {
+                playButton.innerHTML = `
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                `;
+                
+                // Show message
+                const message = document.createElement('div');
+                message.className = 'absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/90 px-4 py-2 rounded-soft text-sm text-primary-700 font-medium';
+                message.textContent = 'Video playing... 🎥✨';
+                videoElement.appendChild(message);
+                
+                setTimeout(() => {
+                    message.remove();
+                }, 2000);
+            }, 1500);
+        }
+
+        // Main celebration with confetti
+        function celebrateWithConfetti() {
+            // Create confetti burst
+            for (let i = 0; i < 100; i++) {
+                createConfettiPiece();
+            }
+            
+            // Add success message
+            showCelebrationMessage();
+        }
+
+        // Create individual confetti piece
+        function createConfettiPiece() {
+            const colors = ['#FF69B4', '#FFB6C1', '#FFF0F5', '#FF9FAD', '#E6778A'];
+            const confetti = document.createElement('div');
+            
+            confetti.className = 'confetti-piece';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDelay = Math.random() * 2 + 's';
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => {
+                confetti.remove();
+            }, 4000);
+        }
+
+        // Mini confetti for card flips
+        function createMiniConfetti(element) {
+            const rect = element.getBoundingClientRect();
+            const colors = ['#FF69B4', '#FFB6C1', '#FFF0F5'];
+            
+            for (let i = 0; i < 20; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti-piece';
+                confetti.style.position = 'fixed';
+                confetti.style.left = (rect.left + rect.width / 2) + 'px';
+                confetti.style.top = (rect.top + rect.height / 2) + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = '6px';
+                confetti.style.height = '6px';
+                confetti.style.animationDuration = '1.5s';
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 1500);
+            }
+        }
+
+        // Show celebration message
+        function showCelebrationMessage() {
+            const message = document.createElement('div');
+            message.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/95 backdrop-blur-sm px-6 py-4 rounded-gentle shadow-romantic text-center z-50';
+            message.innerHTML = `
+                <div class="text-2xl mb-2">🎉</div>
+                <div class="text-lg font-semibold text-primary-700 mb-1">Celebration Time!</div>
+                <div class="text-sm text-text-secondary">You deserve all this appreciation! 💖</div>
+            `;
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.opacity = '0';
+                message.style.transform = 'translate(-50%, -50%) scale(0.9)';
+                message.style.transition = 'all 0.3s ease-out';
+                
+                setTimeout(() => {
+                    message.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Gallery swipe functionality
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        const gallery = document.getElementById('imageGallery');
+
+        gallery.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - gallery.offsetLeft;
+            scrollLeft = gallery.scrollLeft;
+        });
+
+        gallery.addEventListener('mouseleave', () => {
+            isDown = false;
+        });
+
+        gallery.addEventListener('mouseup', () => {
+            isDown = false;
+        });
+
+        gallery.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - gallery.offsetLeft;
+            const walk = (x - startX) * 2;
+            gallery.scrollLeft = scrollLeft - walk;
+        });
+
+        // Touch events for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        gallery.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        gallery.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleGallerySwipe();
+        });
+
+        function handleGallerySwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - scroll right
+                    gallery.scrollBy({ left: 200, behavior: 'smooth' });
+                } else {
+                    // Swipe right - scroll left
+                    gallery.scrollBy({ left: -200, behavior: 'smooth' });
+                }
+            }
+        }
+
+        // Auto-animate gallery items on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('gallery-slide');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all gallery items
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            observer.observe(item);
+        });
+
+        // Focus management for accessibility
+        document.addEventListener('DOMContentLoaded', function() {
+            const focusableElements = document.querySelectorAll('button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            
+            focusableElements.forEach(element => {
+                element.addEventListener('focus', function() {
+                    this.classList.add('ring-2', 'ring-primary-300', 'ring-offset-2');
+                });
+                
+                element.addEventListener('blur', function() {
+                    this.classList.remove('ring-2', 'ring-primary-300', 'ring-offset-2');
+                });
+            });
+        });
+
+        // Page load animations
+        window.addEventListener('load', function() {
+            // Animate cards in sequence
+            const cards = document.querySelectorAll('.flip-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    card.style.transition = 'all 0.6s ease-out';
+                    
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 200);
+            });
+        });
+    </script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>

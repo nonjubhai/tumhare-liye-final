@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sweet Memories - Confession Cards</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <style>
+        /* Custom animations for confession cards */
+        @keyframes cardFlip {
+            0% {
+                transform: rotateY(0deg);
+            }
+            50% {
+                transform: rotateY(-90deg);
+            }
+            100% {
+                transform: rotateY(0deg);
+            }
+        }
+
+        @keyframes gentleReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes heartPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        @keyframes confessionGlow {
+            0%, 100% {
+                box-shadow: 0 4px 20px rgba(255, 182, 193, 0.2);
+            }
+            50% {
+                box-shadow: 0 8px 30px rgba(255, 182, 193, 0.4);
+            }
+        }
+
+        @keyframes emotionalIndicator {
+            0% {
+                transform: translateX(-50%) scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: translateX(-50%) scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-50%) scale(1);
+                opacity: 0.8;
+            }
+        }
+
+        .card-flip {
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-style: preserve-3d;
+        }
+
+        .card-flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFE4E8 100%);
+        }
+
+        .gentle-reveal {
+            animation: gentleReveal 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        .heart-pulse {
+            animation: heartPulse 2s ease-in-out infinite;
+        }
+
+        .confession-glow {
+            animation: confessionGlow 3s ease-in-out infinite;
+        }
+
+        .emotional-indicator {
+            animation: emotionalIndicator 1s ease-out forwards;
+        }
+
+        .touch-zone {
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .haptic-feedback {
+            transition: all 0.1s ease-out;
+        }
+
+        .haptic-feedback:active {
+            transform: scale(0.98);
+        }
+
+        .privacy-blur {
+            filter: blur(2px);
+            transition: filter 0.3s ease-out;
+        }
+
+        .privacy-blur:hover,
+        .privacy-blur.revealed {
+            filter: blur(0px);
+        }
+
+        .confession-card {
+            min-height: 280px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .emotional-state {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 105, 180, 0.9);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s ease-out;
+        }
+
+        .confession-card:hover .emotional-state {
+            opacity: 1;
+        }
+
+        .progress-indicator {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #666;
+            z-index: 40;
+            transition: all 0.3s ease-out;
+        }
+
+        .parallax-bg {
+            background: linear-gradient(-45deg, #FFB6C1, #FFF0F5, #FFE4E8, #FFFFFF);
+            background-size: 400% 400%;
+            animation: parallaxMove 15s ease infinite;
+        }
+
+        @keyframes parallaxMove {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+    </style>
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fsweetmemo4553back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"></script>
+</head>
+<body class="font-poppins bg-gradient-romantic min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-romantic border-b border-primary-100" role="navigation" aria-label="Main navigation">
+        <div class="max-w-md mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="text-lg font-semibold text-gradient-romantic">
+                    Sweet Memories 💕
+                </div>
+                <button class="touch-zone p-2 rounded-full bg-primary-50 hover:bg-primary-100 transition-all duration-300" onclick="toggleMenu()" aria-label="Toggle navigation menu">
+                    <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden mt-4 space-y-2">
+                <a href="hero_welcome_section.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    🏠 Welcome
+                </a>
+                <a href="interactive_timeline_journey.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    📅 Our Journey
+                </a>
+                <a href="dance_appreciation_gallery.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    💃 Dance Gallery
+                </a>
+                <a href="confession_cards.html" class="block py-2 px-4 text-primary-700 bg-primary-50 rounded-soft font-medium">
+                    💌 Confessions
+                </a>
+                <a href="interactive_surprise_zone.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    🎁 Surprise Zone
+                </a>
+                <a href="love_footer_message.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    💝 Love Message
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Indicator -->
+    <div id="progressIndicator" class="progress-indicator">
+        <span id="progressText">💌 Tap cards to reveal confessions</span>
+    </div>
+
+    <!-- Confession Cards Section -->
+    <main class="parallax-bg min-h-screen pt-24 pb-8 px-4" role="main">
+        <section class="max-w-md mx-auto" aria-labelledby="confession-title">
+            <!-- Section Header -->
+            <div class="text-center mb-8 gentle-reveal" style="animation-delay: 0.2s;">
+                <h1 id="confession-title" class="text-3xl font-bold text-gradient-romantic mb-4">
+                    Dil Ki Baat 💌
+                </h1>
+                <p class="text-text-secondary font-medium">
+                    Kuch baatein sirf tumhare liye... 🌸
+                </p>
+                <div class="mt-4 flex justify-center">
+                    <div class="bg-primary-100 px-4 py-2 rounded-full">
+                        <span class="text-sm text-primary-700 font-medium">Tap to reveal 👆</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confession Cards Grid -->
+            <div class="space-y-6" id="confessionCards">
+                <!-- Card 1: First Meeting -->
+                <div class="confession-card card-flip bg-white/90 backdrop-blur-sm rounded-gentle shadow-romantic confession-glow haptic-feedback gentle-reveal" style="animation-delay: 0.4s;" onclick="flipCard(this)" data-card="1">
+                    <div class="emotional-state">First Sight 👀</div>
+                    <div class="card-inner">
+                        <div class="card-front bg-gradient-to-br from-primary-50 to-primary-100">
+                            <div class="text-center">
+                                <div class="text-4xl mb-4 heart-pulse">💕</div>
+                                <h3 class="text-xl font-semibold text-primary-700 mb-2">
+                                    Pehli Mulakat
+                                </h3>
+                                <p class="text-text-secondary text-sm">
+                                    Tap to read my confession...
+                                </p>
+                                <div class="mt-4 text-xs text-text-tertiary">
+                                    Card 1 of 5
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <div class="text-center">
+                                <div class="text-2xl mb-4">✨</div>
+                                <p class="text-text-primary leading-relaxed mb-4">
+                                    Jab pehli baar tumhe dekha tha, honestly... mera dil skip ho gaya tha. 
+                                    Tumhari smile dekh ke lagta tha jaise koi angel aa gayi ho. 💫
+                                </p>
+                                <p class="text-text-secondary text-sm">
+                                    That moment changed everything... 🌟
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Your Laugh -->
+                <div class="confession-card card-flip bg-white/90 backdrop-blur-sm rounded-gentle shadow-romantic confession-glow haptic-feedback gentle-reveal" style="animation-delay: 0.6s;" onclick="flipCard(this)" data-card="2">
+                    <div class="emotional-state">Pure Joy 😊</div>
+                    <div class="card-inner">
+                        <div class="card-front bg-gradient-to-br from-secondary-100 to-secondary-200">
+                            <div class="text-center">
+                                <div class="text-4xl mb-4 heart-pulse">😊</div>
+                                <h3 class="text-xl font-semibold text-primary-700 mb-2">
+                                    Tumhari Hansi
+                                </h3>
+                                <p class="text-text-secondary text-sm">
+                                    My favorite sound in the world...
+                                </p>
+                                <div class="mt-4 text-xs text-text-tertiary">
+                                    Card 2 of 5
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <div class="text-center">
+                                <div class="text-2xl mb-4">🎵</div>
+                                <p class="text-text-primary leading-relaxed mb-4">
+                                    Tumhari hansi sun ke mera din ban jata hai. It's like music to my ears. 
+                                    Jab tum hasti ho, toh lagta hai jaise saari duniya bright ho gayi ho. 🌈
+                                </p>
+                                <p class="text-text-secondary text-sm">
+                                    Keep smiling always... 😊
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Your Kindness -->
+                <div class="confession-card card-flip bg-white/90 backdrop-blur-sm rounded-gentle shadow-romantic confession-glow haptic-feedback gentle-reveal" style="animation-delay: 0.8s;" onclick="flipCard(this)" data-card="3">
+                    <div class="emotional-state">Grateful 🙏</div>
+                    <div class="card-inner">
+                        <div class="card-front bg-gradient-to-br from-accent-100 to-accent-200">
+                            <div class="text-center">
+                                <div class="text-4xl mb-4 heart-pulse">🌸</div>
+                                <h3 class="text-xl font-semibold text-primary-700 mb-2">
+                                    Tumhari Kindness
+                                </h3>
+                                <p class="text-text-secondary text-sm">
+                                    What makes you special...
+                                </p>
+                                <div class="mt-4 text-xs text-text-tertiary">
+                                    Card 3 of 5
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <div class="text-center">
+                                <div class="text-2xl mb-4">💖</div>
+                                <p class="text-text-primary leading-relaxed mb-4">
+                                    Tumhara dil kitna saaf hai... the way you care for everyone around you. 
+                                    Your kindness makes me want to be a better person. 🌟
+                                </p>
+                                <p class="text-text-secondary text-sm">
+                                    You inspire me every day... 💫
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Missing You -->
+                <div class="confession-card card-flip bg-white/90 backdrop-blur-sm rounded-gentle shadow-romantic confession-glow haptic-feedback gentle-reveal" style="animation-delay: 1.0s;" onclick="flipCard(this)" data-card="4">
+                    <div class="emotional-state">Missing 💭</div>
+                    <div class="card-inner">
+                        <div class="card-front bg-gradient-to-br from-primary-100 to-accent-100">
+                            <div class="text-center">
+                                <div class="text-4xl mb-4 heart-pulse">💭</div>
+                                <h3 class="text-xl font-semibold text-primary-700 mb-2">
+                                    Tumhari Yaad
+                                </h3>
+                                <p class="text-text-secondary text-sm">
+                                    Always on my mind...
+                                </p>
+                                <div class="mt-4 text-xs text-text-tertiary">
+                                    Card 4 of 5
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <div class="text-center">
+                                <div class="text-2xl mb-4">🌙</div>
+                                <p class="text-text-primary leading-relaxed mb-4">
+                                    Jab tum nahi hoti, toh lagta hai kuch missing hai. 
+                                    Your presence makes everything feel complete. Miss you always... 💕
+                                </p>
+                                <p class="text-text-secondary text-sm">
+                                    Can't wait to see you again... 🌟
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5: Final Confession -->
+                <div class="confession-card card-flip bg-white/90 backdrop-blur-sm rounded-gentle shadow-romantic confession-glow haptic-feedback gentle-reveal" style="animation-delay: 1.2s;" onclick="flipCard(this)" data-card="5">
+                    <div class="emotional-state">Heart Full ❤️</div>
+                    <div class="card-inner">
+                        <div class="card-front bg-gradient-to-br from-accent-200 to-primary-200">
+                            <div class="text-center">
+                                <div class="text-4xl mb-4 heart-pulse">❤️</div>
+                                <h3 class="text-xl font-semibold text-primary-700 mb-2">
+                                    Dil Ki Baat
+                                </h3>
+                                <p class="text-text-secondary text-sm">
+                                    The most important one...
+                                </p>
+                                <div class="mt-4 text-xs text-text-tertiary">
+                                    Card 5 of 5
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <div class="text-center">
+                                <div class="text-2xl mb-4">💖</div>
+                                <p class="text-text-primary leading-relaxed mb-4">
+                                    I know ye sab thoda cheesy lag raha hoga, but I really care about you. 
+                                    Tumhare saath time spend karna... it means the world to me. 🌍
+                                </p>
+                                <p class="text-text-secondary text-sm font-medium">
+                                    Thank you for being you... 💕
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completion Message -->
+            <div id="completionMessage" class="hidden mt-8 text-center bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic">
+                <div class="text-3xl mb-4">🎉</div>
+                <h3 class="text-xl font-semibold text-gradient-romantic mb-2">
+                    All Confessions Revealed!
+                </h3>
+                <p class="text-text-secondary mb-4">
+                    Hope these made you smile... 😊
+                </p>
+                <div class="space-y-3">
+                    <a href="interactive_surprise_zone.html" class="touch-zone block w-full bg-gradient-accent text-white font-semibold py-3 px-6 rounded-soft gentle-hover transition-all duration-300 shadow-accent">
+                        🎁 Ready for a Surprise?
+                    </a>
+                    <button onclick="resetCards()" class="touch-zone w-full bg-primary-100 text-primary-700 font-medium py-3 px-6 rounded-soft gentle-hover transition-all duration-300">
+                        💌 Read Again
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Hints -->
+            <div class="mt-8 text-center space-y-4">
+                <div class="flex justify-center space-x-4">
+                    <a href="dance_appreciation_gallery.html" class="touch-zone bg-secondary-200 text-primary-700 font-medium py-2 px-4 rounded-soft gentle-hover transition-all duration-300 text-sm">
+                        ← 💃 Dance Gallery
+                    </a>
+                    <a href="interactive_surprise_zone.html" class="touch-zone bg-accent-100 text-primary-700 font-medium py-2 px-4 rounded-soft gentle-hover transition-all duration-300 text-sm">
+                        🎁 Surprise Zone →
+                    </a>
+                </div>
+                <p class="text-text-tertiary text-xs">
+                    Swipe or tap to navigate 👆
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Accessibility Skip Link -->
+    <a href="#confession-title" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-white px-4 py-2 rounded-soft">
+        Skip to main content
+    </a>
+
+    <script>
+        let flippedCards = new Set();
+        let totalCards = 5;
+
+        // Mobile menu toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Card flip functionality with haptic feedback simulation
+        function flipCard(cardElement) {
+            const cardNumber = cardElement.dataset.card;
+            
+            // Haptic feedback simulation
+            simulateHapticFeedback(cardElement);
+            
+            // Add flipped class
+            cardElement.classList.add('card-flipped');
+            
+            // Track flipped cards
+            flippedCards.add(cardNumber);
+            
+            // Update progress
+            updateProgress();
+            
+            // Check if all cards are flipped
+            if (flippedCards.size === totalCards) {
+                setTimeout(showCompletionMessage, 1000);
+            }
+            
+            // Prevent double-clicking
+            cardElement.style.pointerEvents = 'none';
+            setTimeout(() => {
+                cardElement.style.pointerEvents = 'auto';
+            }, 1000);
+        }
+
+        // Simulate haptic feedback
+        function simulateHapticFeedback(element) {
+            element.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                element.style.transform = 'scale(1)';
+            }, 100);
+            
+            // Add gentle glow effect
+            element.style.boxShadow = '0 8px 30px rgba(255, 105, 180, 0.5)';
+            setTimeout(() => {
+                element.style.boxShadow = '';
+            }, 500);
+        }
+
+        // Update progress indicator
+        function updateProgress() {
+            const progressText = document.getElementById('progressText');
+            const remaining = totalCards - flippedCards.size;
+            
+            if (remaining > 0) {
+                progressText.textContent = `💌 ${remaining} confessions remaining`;
+            } else {
+                progressText.textContent = '🎉 All confessions revealed!';
+                setTimeout(() => {
+                    document.getElementById('progressIndicator').style.opacity = '0';
+                }, 2000);
+            }
+        }
+
+        // Show completion message
+        function showCompletionMessage() {
+            const completionMessage = document.getElementById('completionMessage');
+            completionMessage.classList.remove('hidden');
+            completionMessage.classList.add('gentle-reveal');
+            
+            // Create confetti effect
+            createConfetti();
+            
+            // Scroll to completion message
+            completionMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Reset all cards
+        function resetCards() {
+            flippedCards.clear();
+            const cards = document.querySelectorAll('.confession-card');
+            
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.remove('card-flipped');
+                }, index * 200);
+            });
+            
+            document.getElementById('completionMessage').classList.add('hidden');
+            document.getElementById('progressIndicator').style.opacity = '1';
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Confetti effect
+        function createConfetti() {
+            const colors = ['#FFB6C1', '#FF69B4', '#FFF0F5', '#FFE4E8'];
+            const confettiCount = 30;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.width = '8px';
+                confetti.style.height = '8px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = '50%';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.zIndex = '9999';
+                confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+
+        // Add fall animation for confetti
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotate(360deg);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Touch gesture support
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            touchStartY = e.changedTouches[0].screenY;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartY - touchEndY;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe up - go to next section
+                    window.location.href = 'interactive_surprise_zone.html';
+                } else {
+                    // Swipe down - go to previous section
+                    window.location.href = 'dance_appreciation_gallery.html';
+                }
+            }
+        }
+
+        // Keyboard navigation support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                window.location.href = 'interactive_surprise_zone.html';
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                window.location.href = 'dance_appreciation_gallery.html';
+            }
+        });
+
+        // Focus management for accessibility
+        document.addEventListener('DOMContentLoaded', function() {
+            const focusableElements = document.querySelectorAll('button, a, .confession-card, input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            
+            focusableElements.forEach(element => {
+                element.addEventListener('focus', function() {
+                    this.classList.add('ring-2', 'ring-primary-300', 'ring-offset-2');
+                });
+                
+                element.addEventListener('blur', function() {
+                    this.classList.remove('ring-2', 'ring-primary-300', 'ring-offset-2');
+                });
+            });
+        });
+
+        // Parallax effect on scroll
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.parallax-bg');
+            const speed = scrolled * 0.3;
+            
+            if (parallax) {
+                parallax.style.transform = `translateY(${speed}px)`;
+            }
+        });
+
+        // Privacy-conscious interaction (blur sensitive content until interaction)
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.confession-card');
+            
+            // Add privacy blur initially (optional feature)
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.classList.add('revealed');
+                });
+            });
+        });
+
+        // Initialize progress
+        updateProgress();
+    </script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>

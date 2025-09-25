@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sweet Memories - Interactive Surprise Zone</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <style>
+        /* Custom animations for surprise zone */
+        @keyframes surpriseReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) rotate(-180deg);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.1) rotate(-90deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes particleFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0px) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+
+        @keyframes easterEggPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+        }
+
+        @keyframes celebrationBounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0) scale(1);
+            }
+            40% {
+                transform: translateY(-20px) scale(1.1);
+            }
+            60% {
+                transform: translateY(-10px) scale(1.05);
+            }
+        }
+
+        @keyframes messageUnlock {
+            0% {
+                opacity: 0;
+                transform: translateX(-50px) rotateY(-90deg);
+            }
+            50% {
+                opacity: 0.5;
+                transform: translateX(0) rotateY(-45deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) rotateY(0deg);
+            }
+        }
+
+        @keyframes soundWave {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .surprise-reveal {
+            animation: surpriseReveal 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        .particle-float {
+            animation: particleFloat 2s ease-out forwards;
+        }
+
+        .easter-egg-pulse {
+            animation: easterEggPulse 2s ease-in-out infinite;
+        }
+
+        .celebration-bounce {
+            animation: celebrationBounce 1s ease-out;
+        }
+
+        .message-unlock {
+            animation: messageUnlock 1s ease-out forwards;
+        }
+
+        .sound-wave {
+            animation: soundWave 0.6s ease-out forwards;
+        }
+
+        .hidden-element {
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s ease;
+        }
+
+        .revealed {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .touch-zone {
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .gentle-glow {
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.3);
+        }
+
+        .surprise-glow {
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.5);
+        }
+
+        .parallax-bg {
+            background: linear-gradient(-45deg, #FFB6C1, #FFF0F5, #FFE4E8, #FFFFFF);
+            background-size: 400% 400%;
+            animation: parallaxMove 15s ease infinite;
+        }
+
+        @keyframes parallaxMove {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+    </style>
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fsweetmemo4553back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"></script>
+</head>
+<body class="font-poppins bg-gradient-romantic min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-romantic border-b border-primary-100" role="navigation" aria-label="Main navigation">
+        <div class="max-w-md mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="text-lg font-semibold text-gradient-romantic">
+                    Sweet Memories 💕
+                </div>
+                <button class="touch-zone p-2 rounded-full bg-primary-50 hover:bg-primary-100 transition-all duration-300" onclick="toggleMenu()" aria-label="Toggle navigation menu">
+                    <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden mt-4 space-y-2">
+                <a href="hero_welcome_section.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    🏠 Welcome
+                </a>
+                <a href="interactive_timeline_journey.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    📅 Our Journey
+                </a>
+                <a href="dance_appreciation_gallery.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    💃 Dance Gallery
+                </a>
+                <a href="confession_cards.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    💌 Confessions
+                </a>
+                <a href="interactive_surprise_zone.html" class="block py-2 px-4 text-primary-700 bg-primary-50 rounded-soft font-medium">
+                    🎁 Surprise Zone
+                </a>
+                <a href="love_footer_message.html" class="block py-2 px-4 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-soft transition-all duration-300">
+                    💝 Love Message
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Interactive Surprise Zone -->
+    <main class="parallax-bg min-h-screen px-4 pt-20 pb-8" role="main">
+        <section class="max-w-md mx-auto" aria-labelledby="surprise-title">
+            <!-- Section Header -->
+            <div class="text-center mb-8">
+                <h1 id="surprise-title" class="text-3xl font-bold text-gradient-romantic mb-3">
+                    Surprise Zone! 🎁
+                </h1>
+                <p class="text-text-secondary">
+                    Kuch special surprises tumhare liye... discover karo! ✨
+                </p>
+                
+                <!-- Progress Indicator -->
+                <div class="mt-4 bg-primary-100 rounded-full h-2 overflow-hidden">
+                    <div id="progressBar" class="progress-bar bg-gradient-accent h-full rounded-full" style="width: 0%"></div>
+                </div>
+                <p class="text-xs text-text-tertiary mt-2">
+                    <span id="surpriseCount">0</span>/7 surprises discovered! 🔍
+                </p>
+            </div>
+
+            <!-- Surprise Cards Container -->
+            <div class="space-y-6">
+                <!-- Surprise Card 1: Hidden Message -->
+                <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic gentle-glow">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-primary-700 mb-4">
+                            🔮 Hidden Message Unlock
+                        </h3>
+                        <p class="text-text-secondary mb-6">
+                            Tap the magic crystal 3 times to unlock a special message! 💎
+                        </p>
+                        
+                        <button id="magicCrystal" class="touch-zone w-20 h-20 bg-gradient-accent rounded-full flex items-center justify-center text-3xl gentle-hover transition-all duration-300 mx-auto mb-4" onclick="tapCrystal()" aria-label="Magic crystal - tap to unlock message">
+                            💎
+                        </button>
+                        
+                        <div id="hiddenMessage1" class="hidden-element">
+                            <div class="bg-primary-50 rounded-soft p-4 border-l-4 border-accent">
+                                <p class="text-primary-700 font-medium">
+                                    "Tumhari smile meri favorite magic hai! ✨ Every time you laugh, my world becomes brighter! 😊"
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="text-xs text-text-tertiary mt-2">
+                            Taps: <span id="crystalTaps">0</span>/3
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Surprise Card 2: Easter Egg Hunt -->
+                <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic gentle-glow">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-primary-700 mb-4">
+                            🥚 Easter Egg Hunt
+                        </h3>
+                        <p class="text-text-secondary mb-6">
+                            Find the hidden emoji in this area! Look carefully... 👀
+                        </p>
+                        
+                        <div class="relative bg-primary-50 rounded-soft p-8 min-h-32">
+                            <div class="absolute inset-0 flex items-center justify-center text-6xl opacity-20">
+                                🌸🌺🌸🌺🌸
+                            </div>
+                            <div id="easterEgg" class="easter-egg-pulse absolute top-4 right-6 text-2xl cursor-pointer hover:scale-110 transition-transform" onclick="foundEasterEgg()" aria-label="Hidden easter egg">
+                                🦋
+                            </div>
+                            
+                            <div id="easterEggMessage" class="hidden-element text-center">
+                                <div class="celebration-bounce">
+                                    <p class="text-accent font-semibold text-lg">🎉 Found it! 🎉</p>
+                                    <p class="text-text-secondary mt-2">
+                                        "Just like this butterfly, you bring beauty wherever you go! 🦋💕"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Surprise Card 3: Confetti Celebration -->
+                <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic gentle-glow">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-primary-700 mb-4">
+                            🎊 Celebration Button
+                        </h3>
+                        <p class="text-text-secondary mb-6">
+                            Ready for some celebration? Press the button! 🎉
+                        </p>
+                        
+                        <button id="celebrationBtn" class="touch-zone bg-gradient-accent text-white font-semibold py-4 px-8 rounded-soft gentle-hover transition-all duration-300 surprise-glow" onclick="triggerCelebration()" aria-label="Celebration button">
+                            🎊 Celebrate Us! 🎊
+                        </button>
+                        
+                        <div id="celebrationMessage" class="hidden-element mt-4">
+                            <div class="message-unlock bg-accent-50 rounded-soft p-4">
+                                <p class="text-accent-700 font-medium">
+                                    "Every moment with you feels like a celebration! 🥳💕 You make ordinary days extraordinary! ✨"
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Surprise Card 4: Sound Simulation -->
+                <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic gentle-glow">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-primary-700 mb-4">
+                            🔊 Heart Sound Simulator
+                        </h3>
+                        <p class="text-text-secondary mb-6">
+                            Listen to the sound of my heart when I see you! 💓
+                        </p>
+                        
+                        <button id="heartSoundBtn" class="touch-zone w-16 h-16 bg-gradient-accent rounded-full flex items-center justify-center text-2xl gentle-hover transition-all duration-300 mx-auto mb-4" onclick="playHeartSound()" aria-label="Play heart sound simulation">
+                            💓
+                        </button>
+                        
+                        <div id="soundWaves" class="flex justify-center space-x-2 mb-4">
+                            <div class="w-2 h-8 bg-accent-300 rounded-full"></div>
+                            <div class="w-2 h-12 bg-accent-400 rounded-full"></div>
+                            <div class="w-2 h-6 bg-accent-300 rounded-full"></div>
+                            <div class="w-2 h-10 bg-accent-400 rounded-full"></div>
+                            <div class="w-2 h-8 bg-accent-300 rounded-full"></div>
+                        </div>
+                        
+                        <div id="heartSoundMessage" class="hidden-element">
+                            <div class="bg-accent-50 rounded-soft p-4">
+                                <p class="text-accent-700 font-medium">
+                                    "Lub-dub, lub-dub... that's how fast my heart beats for you! 💕 Can you hear it? 👂"
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Surprise Card 5: Interactive Puzzle -->
+                <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic gentle-glow">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-primary-700 mb-4">
+                            🧩 Love Puzzle
+                        </h3>
+                        <p class="text-text-secondary mb-6">
+                            Arrange the emojis to spell "LOVE"! Tap to rotate them 🔄
+                        </p>
+                        
+                        <div class="flex justify-center space-x-4 mb-6">
+                            <button id="puzzle1" class="touch-zone w-12 h-12 bg-primary-100 rounded-soft text-2xl gentle-hover transition-all duration-300" onclick="rotatePuzzle(1)" aria-label="Puzzle piece 1">E</button>
+                            <button id="puzzle2" class="touch-zone w-12 h-12 bg-primary-100 rounded-soft text-2xl gentle-hover transition-all duration-300" onclick="rotatePuzzle(2)" aria-label="Puzzle piece 2">V</button>
+                            <button id="puzzle3" class="touch-zone w-12 h-12 bg-primary-100 rounded-soft text-2xl gentle-hover transition-all duration-300" onclick="rotatePuzzle(3)" aria-label="Puzzle piece 3">O</button>
+                            <button id="puzzle4" class="touch-zone w-12 h-12 bg-primary-100 rounded-soft text-2xl gentle-hover transition-all duration-300" onclick="rotatePuzzle(4)" aria-label="Puzzle piece 4">L</button>
+                        </div>
+                        
+                        <div id="puzzleMessage" class="hidden-element">
+                            <div class="celebration-bounce bg-success-50 rounded-soft p-4">
+                                <p class="text-success-600 font-semibold">🎉 Perfect! 🎉</p>
+                                <p class="text-text-secondary mt-2">
+                                    "LOVE is what we have, and it's beautiful! 💕 You solved it perfectly! 🧩✨"
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Surprise Card 6: Memory Lane -->
+                <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic gentle-glow">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-primary-700 mb-4">
+                            📸 Memory Lane Surprise
+                        </h3>
+                        <p class="text-text-secondary mb-6">
+                            Swipe left or right on the photo to reveal memories! 👈👉
+                        </p>
+                        
+                        <div id="memoryPhoto" class="relative bg-primary-50 rounded-soft p-4 mb-4 overflow-hidden touch-zone" ontouchstart="handleTouchStart(event)" ontouchmove="handleTouchMove(event)" ontouchend="handleTouchEnd(event)">
+                            <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Beautiful couple moment" class="w-full h-48 object-cover rounded-soft" loading="lazy" onerror="this.src='https://images.pexels.com/photos/1024993/pexels-photo-1024993.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'; this.onerror=null;" />
+                            <div class="absolute inset-0 bg-black/20 rounded-soft"></div>
+                            <div class="absolute bottom-2 left-2 right-2 text-white text-sm font-medium">
+                                📸 Our Beautiful Moments
+                            </div>
+                        </div>
+                        
+                        <div id="memoryMessage" class="hidden-element">
+                            <div class="message-unlock bg-primary-50 rounded-soft p-4">
+                                <p class="text-primary-700 font-medium">
+                                    "Every photo with you is a treasure! 📸💕 These moments are my favorite memories! ✨"
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <p class="text-xs text-text-tertiary">
+                            Swipe direction: <span id="swipeDirection">None</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Surprise Card 7: Final Surprise -->
+                <div class="bg-white/90 backdrop-blur-sm rounded-gentle p-6 shadow-romantic gentle-glow">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-primary-700 mb-4">
+                            🎁 Final Surprise
+                        </h3>
+                        <p class="text-text-secondary mb-6">
+                            You've discovered all surprises! Here's something special... 💝
+                        </p>
+                        
+                        <div id="finalSurprise" class="hidden-element">
+                            <div class="surprise-reveal bg-gradient-accent text-white rounded-gentle p-6">
+                                <h4 class="text-2xl font-bold mb-4">🌟 You're Amazing! 🌟</h4>
+                                <p class="text-lg mb-4">
+                                    "Tumne sab surprises discover kar liye! 🎉 Just like in this game, you always find ways to make me smile! 😊💕"
+                                </p>
+                                <p class="text-accent-100">
+                                    "You're my favorite surprise every single day! 🥰✨"
+                                </p>
+                                
+                                <div class="mt-6">
+                                    <a href="love_footer_message.html" class="inline-block bg-white text-accent font-semibold py-3 px-6 rounded-soft gentle-hover transition-all duration-300">
+                                        💝 Read Final Message
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="unlockFinalBtn" class="block">
+                            <button class="touch-zone bg-primary-200 text-primary-700 font-medium py-3 px-6 rounded-soft cursor-not-allowed opacity-50" disabled aria-label="Complete other surprises first">
+                                🔒 Complete All Surprises First
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Hints -->
+            <div class="mt-8 text-center space-y-4">
+                <div class="bg-white/70 backdrop-blur-sm rounded-soft p-4">
+                    <p class="text-text-secondary text-sm mb-3">
+                        🎮 Explore more sections of our journey:
+                    </p>
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        <a href="confession_cards.html" class="bg-primary-100 text-primary-700 px-3 py-2 rounded-soft text-xs font-medium gentle-hover transition-all duration-300">
+                            💌 Confessions
+                        </a>
+                        <a href="dance_appreciation_gallery.html" class="bg-secondary-200 text-primary-700 px-3 py-2 rounded-soft text-xs font-medium gentle-hover transition-all duration-300">
+                            💃 Dance Gallery
+                        </a>
+                        <a href="love_footer_message.html" class="bg-accent-100 text-accent-700 px-3 py-2 rounded-soft text-xs font-medium gentle-hover transition-all duration-300">
+                            💝 Final Message
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Accessibility Skip Link -->
+    <a href="#surprise-title" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-white px-4 py-2 rounded-soft">
+        Skip to main content
+    </a>
+
+    <script>
+        // Surprise tracking
+        let surprisesDiscovered = 0;
+        let crystalTaps = 0;
+        let puzzleOrder = ['E', 'V', 'O', 'L'];
+        let currentPuzzleOrder = ['E', 'V', 'O', 'L'];
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        // Mobile menu toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Update progress
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const surpriseCount = document.getElementById('surpriseCount');
+            const percentage = (surprisesDiscovered / 7) * 100;
+            
+            progressBar.style.width = percentage + '%';
+            surpriseCount.textContent = surprisesDiscovered;
+            
+            // Check if all surprises are discovered
+            if (surprisesDiscovered === 7) {
+                unlockFinalSurprise();
+            }
+        }
+
+        // Magic Crystal Tap
+        function tapCrystal() {
+            crystalTaps++;
+            document.getElementById('crystalTaps').textContent = crystalTaps;
+            
+            const crystal = document.getElementById('magicCrystal');
+            crystal.classList.add('celebration-bounce');
+            
+            // Create tap effect
+            createTapEffect(crystal);
+            
+            setTimeout(() => {
+                crystal.classList.remove('celebration-bounce');
+            }, 1000);
+            
+            if (crystalTaps >= 3) {
+                revealHiddenMessage('hiddenMessage1');
+                crystal.style.background = 'linear-gradient(135deg, #98FB98, #7FE67F)';
+                crystal.innerHTML = '✨';
+                surprisesDiscovered++;
+                updateProgress();
+            }
+        }
+
+        // Easter Egg Discovery
+        function foundEasterEgg() {
+            const easterEgg = document.getElementById('easterEgg');
+            const message = document.getElementById('easterEggMessage');
+            
+            easterEgg.style.display = 'none';
+            revealHiddenMessage('easterEggMessage');
+            createConfetti();
+            surprisesDiscovered++;
+            updateProgress();
+        }
+
+        // Celebration Trigger
+        function triggerCelebration() {
+            const btn = document.getElementById('celebrationBtn');
+            btn.classList.add('celebration-bounce');
+            
+            // Create massive confetti
+            createMassiveConfetti();
+            
+            // Play celebration sound simulation
+            simulateCelebrationSound();
+            
+            setTimeout(() => {
+                revealHiddenMessage('celebrationMessage');
+                btn.classList.remove('celebration-bounce');
+                surprisesDiscovered++;
+                updateProgress();
+            }, 1000);
+        }
+
+        // Heart Sound Simulation
+        function playHeartSound() {
+            const btn = document.getElementById('heartSoundBtn');
+            const waves = document.getElementById('soundWaves').children;
+            
+            btn.classList.add('animate-heart-beat');
+            
+            // Animate sound waves
+            Array.from(waves).forEach((wave, index) => {
+                setTimeout(() => {
+                    wave.classList.add('sound-wave');
+                    setTimeout(() => {
+                        wave.classList.remove('sound-wave');
+                    }, 600);
+                }, index * 100);
+            });
+            
+            // Simulate heartbeat vibration
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100, 50, 100]);
+            }
+            
+            setTimeout(() => {
+                btn.classList.remove('animate-heart-beat');
+                revealHiddenMessage('heartSoundMessage');
+                surprisesDiscovered++;
+                updateProgress();
+            }, 2000);
+        }
+
+        // Puzzle Rotation
+        function rotatePuzzle(pieceNumber) {
+            const piece = document.getElementById('puzzle' + pieceNumber);
+            const currentIndex = currentPuzzleOrder.indexOf(piece.textContent);
+            const letters = ['L', 'O', 'V', 'E'];
+            const nextIndex = (currentIndex + 1) % letters.length;
+            
+            piece.textContent = letters[nextIndex];
+            piece.classList.add('celebration-bounce');
+            
+            setTimeout(() => {
+                piece.classList.remove('celebration-bounce');
+            }, 1000);
+            
+            // Update current order
+            currentPuzzleOrder[pieceNumber - 1] = letters[nextIndex];
+            
+            // Check if puzzle is solved
+            if (currentPuzzleOrder.join('') === 'LOVE') {
+                setTimeout(() => {
+                    revealHiddenMessage('puzzleMessage');
+                    createConfetti();
+                    surprisesDiscovered++;
+                    updateProgress();
+                }, 500);
+            }
+        }
+
+        // Touch handling for memory photo
+        function handleTouchStart(event) {
+            touchStartX = event.touches[0].clientX;
+        }
+
+        function handleTouchMove(event) {
+            event.preventDefault();
+        }
+
+        function handleTouchEnd(event) {
+            touchEndX = event.changedTouches[0].clientX;
+            handleSwipe();
+        }
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                const direction = diff > 0 ? 'Left' : 'Right';
+                document.getElementById('swipeDirection').textContent = direction;
+                
+                // Trigger memory reveal
+                revealHiddenMessage('memoryMessage');
+                createHeartParticles();
+                surprisesDiscovered++;
+                updateProgress();
+            }
+        }
+
+        // Reveal hidden message
+        function revealHiddenMessage(elementId) {
+            const element = document.getElementById(elementId);
+            element.classList.remove('hidden-element');
+            element.classList.add('revealed');
+        }
+
+        // Unlock final surprise
+        function unlockFinalSurprise() {
+            document.getElementById('unlockFinalBtn').style.display = 'none';
+            revealHiddenMessage('finalSurprise');
+            createMassiveConfetti();
+            
+            // Celebrate completion
+            setTimeout(() => {
+                alert('🎉 Congratulations! You discovered all surprises! 🎉');
+            }, 1000);
+        }
+
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#FFB6C1', '#FF69B4', '#FFF0F5', '#FFE4E8', '#98FB98'];
+            const confettiCount = 30;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'particle';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.width = '8px';
+                confetti.style.height = '8px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = '50%';
+                confetti.style.animation = `particleFloat ${Math.random() * 2 + 2}s linear forwards`;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 4000);
+            }
+        }
+
+        // Create massive confetti
+        function createMassiveConfetti() {
+            const colors = ['#FFB6C1', '#FF69B4', '#FFF0F5', '#FFE4E8', '#98FB98', '#FFD700'];
+            const confettiCount = 100;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'particle';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-10px';
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = confetti.style.width;
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0%';
+                    confetti.style.animation = `particleFloat ${Math.random() * 3 + 2}s linear forwards`;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }, i * 20);
+            }
+        }
+
+        // Create heart particles
+        function createHeartParticles() {
+            const hearts = ['💕', '💖', '💗', '💓', '💝'];
+            const heartCount = 15;
+            
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'particle';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '-10px';
+                heart.style.fontSize = Math.random() * 20 + 15 + 'px';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.animation = `particleFloat ${Math.random() * 3 + 2}s linear forwards`;
+                
+                document.body.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, 5000);
+            }
+        }
+
+        // Create tap effect
+        function createTapEffect(element) {
+            const rect = element.getBoundingClientRect();
+            const effect = document.createElement('div');
+            effect.className = 'particle';
+            effect.style.left = rect.left + rect.width/2 + 'px';
+            effect.style.top = rect.top + rect.height/2 + 'px';
+            effect.style.width = '20px';
+            effect.style.height = '20px';
+            effect.style.backgroundColor = '#FF69B4';
+            effect.style.borderRadius = '50%';
+            effect.style.animation = 'soundWave 0.6s ease-out forwards';
+            
+            document.body.appendChild(effect);
+            
+            setTimeout(() => {
+                effect.remove();
+            }, 600);
+        }
+
+        // Simulate celebration sound
+        function simulateCelebrationSound() {
+            if (navigator.vibrate) {
+                navigator.vibrate([200, 100, 200, 100, 200, 100, 200]);
+            }
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add focus management for accessibility
+            const focusableElements = document.querySelectorAll('button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            
+            focusableElements.forEach(element => {
+                element.addEventListener('focus', function() {
+                    this.classList.add('ring-2', 'ring-primary-300', 'ring-offset-2');
+                });
+                
+                element.addEventListener('blur', function() {
+                    this.classList.remove('ring-2', 'ring-primary-300', 'ring-offset-2');
+                });
+            });
+
+            // Initialize progress
+            updateProgress();
+        });
+
+        // Prevent context menu on long press for mobile
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        // Add haptic feedback simulation
+        function simulateHapticFeedback() {
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        // Add haptic feedback to all interactive elements
+        document.addEventListener('click', function(e) {
+            if (e.target.matches('button, .touch-zone')) {
+                simulateHapticFeedback();
+            }
+        });
+    </script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>
